@@ -4,17 +4,18 @@ import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import EmptyState from '@/components/EmptyState.vue'
-import FinancialCard from '@/components/FinancialCard.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useClockStore } from '@/stores/clock'
 import type { TransactionDto } from '@/types/api'
 import { formatDate } from '@/utils/format'
-import { monthPeriod, validatePeriod, type Period } from '@/utils/period'
+import { formatMonthLong, isFullMonth, monthPeriod, validatePeriod, type Period } from '@/utils/period'
+import BalanceHero from '../components/BalanceHero.vue'
 import CreditCardsSummary from '../components/CreditCardsSummary.vue'
 import ExpensesByCategoryChart from '../components/ExpensesByCategoryChart.vue'
 import MonthlyHistoryChart from '../components/MonthlyHistoryChart.vue'
+import PeriodFlow from '../components/PeriodFlow.vue'
 import PeriodSelector from '../components/PeriodSelector.vue'
 import RecentTransactionsList from '../components/RecentTransactionsList.vue'
 import UpcomingDuesList from '../components/UpcomingDuesList.vue'
@@ -52,10 +53,12 @@ const warning = computed(() =>
   data.value ? accountsWithoutBalanceMessage(data.value.balance.accountsWithoutBalance) : null,
 )
 const empty = computed(() => (data.value ? isDashboardEmpty(data.value) : false))
-const resultTone = computed(() => {
-  const result = data.value?.totals.result ?? 0
-  return result > 0 ? 'positive' : result < 0 ? 'negative' : 'neutral'
-})
+/** "dezembro de 2026" ou "01/12/2026 a 15/12/2026", para frases como "Resultado em …". */
+const periodLabel = computed(() =>
+  isFullMonth(period.value)
+    ? formatMonthLong(period.value.from.slice(0, 7)).toLowerCase()
+    : `${formatDate(period.value.from)} a ${formatDate(period.value.to)}`,
+)
 
 function openTransaction(tx: TransactionDto): void {
   if (tx.groupPayment) {
@@ -72,24 +75,12 @@ function openTransaction(tx: TransactionDto): void {
 </script>
 
 <template>
-  <div>
+  <div class="dashboard">
     <PageHeader :title="firstName ? `Olá, ${firstName}` : 'Dashboard'" description="Visão geral das suas finanças.">
       <template #actions>
-        <Button
-          type="button"
-          label="Nova movimentação"
-          icon="pi pi-plus"
-          @click="router.push({ name: 'transactions', query: { new: '1' } })"
-        />
+        <PeriodSelector :model-value="period" :today="clock.today" @update:model-value="setPeriod" />
       </template>
     </PageHeader>
-
-    <PeriodSelector
-      class="dashboard__period"
-      :model-value="period"
-      :today="clock.today"
-      @update:model-value="setPeriod"
-    />
 
     <LoadingState v-if="dashboard.loading.value && !data" label="Carregando seu resumo…" />
 
@@ -116,6 +107,7 @@ function openTransaction(tx: TransactionDto): void {
 
       <EmptyState
         v-if="empty"
+        class="dashboard__empty"
         icon="pi pi-chart-line"
         title="Comece cadastrando suas finanças"
         description="Crie uma conta, informe o saldo e registre suas receitas e despesas para ver o resumo aqui."
@@ -141,89 +133,59 @@ function openTransaction(tx: TransactionDto): void {
           <RouterLink :to="{ name: 'accounts' }">Ver contas</RouterLink>
         </Message>
 
-        <section class="dashboard__grid dashboard__block" aria-label="Saldos" :aria-busy="dashboard.loading.value">
-          <FinancialCard
-            label="Saldo informado"
-            icon="pi pi-wallet"
-            :value="data.balance.reportedTotal"
-            :caption="
-              data.balance.accountsWithBalance > 0
-                ? `Soma dos últimos saldos informados (${data.balance.accountsWithBalance} ${data.balance.accountsWithBalance === 1 ? 'conta' : 'contas'})`
-                : 'Nenhuma conta com saldo informado'
-            "
-          />
-          <FinancialCard
-            label="Saldo projetado"
-            icon="pi pi-chart-line"
-            :value="data.balance.projectedTotal"
-            projected
-            :caption="`Projetado em ${formatDate(data.balance.projectedAsOf)}. Estimativa, não é o saldo bancário.`"
-          />
-        </section>
+        <BalanceHero
+          class="dashboard__block"
+          :balance="data.balance"
+          :result="data.totals.result"
+          :period-label="periodLabel"
+          :busy="dashboard.loading.value"
+        />
 
-        <section
-          class="dashboard__grid dashboard__block"
-          aria-label="Resumo do período"
-          :aria-busy="dashboard.loading.value"
-        >
-          <FinancialCard
-            label="Receitas"
-            icon="pi pi-arrow-up-right"
-            tone="positive"
-            :value="data.totals.income"
-            caption="Previstas e recebidas no período"
-          />
-          <FinancialCard
-            label="Despesas"
-            icon="pi pi-arrow-down-right"
-            tone="negative"
-            :value="data.totals.expense"
-            caption="Previstas e pagas no período"
-          />
-          <FinancialCard
-            label="Resultado"
-            icon="pi pi-equals"
-            :tone="resultTone"
-            :value="data.totals.result"
-            caption="Receitas menos despesas"
-          />
-        </section>
+        <PeriodFlow class="dashboard__flow" :totals="data.totals" :busy="dashboard.loading.value" />
 
-        <section
-          class="dashboard__grid dashboard__block"
-          aria-label="Pagamentos e recebimentos"
-          :aria-busy="dashboard.loading.value"
-        >
-          <FinancialCard label="Recebido" icon="pi pi-check-circle" :value="data.totals.receivedIncome" />
-          <FinancialCard label="A receber" icon="pi pi-clock" :value="data.totals.pendingIncome" />
-          <FinancialCard label="Pago" icon="pi pi-check-circle" :value="data.totals.paidExpense" />
-          <FinancialCard label="A pagar" icon="pi pi-clock" :value="data.totals.pendingExpense" />
-        </section>
+        <div class="dashboard__columns">
+          <div class="dashboard__col">
+            <section class="gf-panel" aria-labelledby="upcoming-title">
+              <div class="gf-section-head">
+                <h2 id="upcoming-title" class="gf-section-title">Próximos vencimentos</h2>
+                <RouterLink class="gf-section-link" :to="{ name: 'transactions' }">Ver movimentações</RouterLink>
+              </div>
+              <UpcomingDuesList :items="data.upcomingDues" :today="data.today" @open="openTransaction" />
+            </section>
 
-        <div class="dashboard__two dashboard__block">
-          <section class="surface-card" aria-labelledby="chart-categories">
-            <h2 id="chart-categories" class="dashboard__title">Despesas por categoria</h2>
-            <ExpensesByCategoryChart :items="data.expensesByCategory" :loading="dashboard.loading.value" />
-          </section>
-          <section class="surface-card" aria-labelledby="chart-monthly">
-            <h2 id="chart-monthly" class="dashboard__title">Últimos 6 meses</h2>
-            <MonthlyHistoryChart :months="data.monthlyHistory" :loading="dashboard.loading.value" />
-          </section>
+            <section class="gf-panel" aria-labelledby="recent-title">
+              <div class="gf-section-head">
+                <h2 id="recent-title" class="gf-section-title">Últimas movimentações</h2>
+              </div>
+              <RecentTransactionsList
+                :refresh-key="`${period.from}|${period.to}|${data.today}`"
+                @open="openTransaction"
+              />
+            </section>
+          </div>
+
+          <div class="dashboard__col">
+            <section class="gf-panel" aria-labelledby="chart-categories">
+              <div class="gf-section-head">
+                <h2 id="chart-categories" class="gf-section-title">Despesas por categoria</h2>
+              </div>
+              <ExpensesByCategoryChart :items="data.expensesByCategory" :loading="dashboard.loading.value" />
+            </section>
+
+            <section class="gf-panel" aria-labelledby="cards-title">
+              <div class="gf-section-head">
+                <h2 id="cards-title" class="gf-section-title">Resumo dos cartões</h2>
+              </div>
+              <CreditCardsSummary :cards="data.creditCards ?? []" />
+            </section>
+          </div>
         </div>
 
-        <section class="surface-card dashboard__block" aria-labelledby="cards-title">
-          <h2 id="cards-title" class="dashboard__title">Resumo dos cartões</h2>
-          <CreditCardsSummary :cards="data.creditCards ?? []" />
-        </section>
-
-        <section class="surface-card dashboard__block" aria-labelledby="upcoming-title">
-          <h2 id="upcoming-title" class="dashboard__title">Próximos vencimentos</h2>
-          <UpcomingDuesList :items="data.upcomingDues" :today="data.today" @open="openTransaction" />
-        </section>
-
-        <section class="surface-card dashboard__block" aria-labelledby="recent-title">
-          <h2 id="recent-title" class="dashboard__title">Últimas movimentações</h2>
-          <RecentTransactionsList :refresh-key="`${period.from}|${period.to}|${data.today}`" @open="openTransaction" />
+        <section class="gf-panel dashboard__block" aria-labelledby="chart-monthly">
+          <div class="gf-section-head">
+            <h2 id="chart-monthly" class="gf-section-title">Últimos 6 meses</h2>
+          </div>
+          <MonthlyHistoryChart :months="data.monthlyHistory" :loading="dashboard.loading.value" />
         </section>
       </template>
     </template>
@@ -231,42 +193,44 @@ function openTransaction(tx: TransactionDto): void {
 </template>
 
 <style scoped>
-.dashboard__period {
-  margin-bottom: 1.5rem;
-}
-
 .dashboard__block {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--gf-space-6);
 }
 
-.dashboard__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
+.dashboard__flow {
+  margin-bottom: var(--gf-space-8);
 }
 
-.dashboard__two {
+.dashboard__columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: var(--gf-space-6);
+  margin-bottom: var(--gf-space-6);
 }
 
-@media (min-width: 1280px) {
-  .dashboard__two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.dashboard__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gf-space-6);
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .dashboard__columns {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
   }
 }
 
-.dashboard__title {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
+.dashboard__empty {
+  border: 1px dashed var(--gf-border-strong);
+  border-radius: var(--gf-radius-lg);
 }
 
 .dashboard__error {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--gf-space-3);
   align-items: center;
   justify-content: space-between;
   width: 100%;

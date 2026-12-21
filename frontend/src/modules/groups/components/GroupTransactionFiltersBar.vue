@@ -31,7 +31,6 @@ const emit = defineEmits<{ 'update:modelValue': [value: GroupTransactionFilters]
 
 const categories = useCategoriesStore()
 const searchText = ref(props.modelValue.search ?? '')
-const expanded = ref(false)
 const isDefaultPeriod = computed(
   () =>
     props.defaultPeriod !== undefined &&
@@ -43,6 +42,9 @@ const activeCount = computed(() =>
     isDefaultPeriod.value ? { ...props.modelValue, from: undefined, to: undefined } : props.modelValue,
   ),
 )
+
+/** Recolhido por padrão; abre sozinho quando a tela já chega filtrada. */
+const expanded = ref(activeCount.value > 0)
 
 /** Qualquer mudança de filtro volta para a primeira página. */
 function update(patch: Partial<GroupTransactionFilters>): void {
@@ -241,45 +243,44 @@ function clearAll(): void {
 .gtx-filters {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--gf-border);
-  border-radius: var(--gf-radius);
-  background: var(--gf-surface);
+  gap: var(--gf-space-3);
+  margin-bottom: var(--gf-space-5);
 }
 
 .gtx-filters__top {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--gf-space-2);
 }
 
 .gtx-filters__search {
   flex: 1;
   min-width: 0;
+  max-width: 32rem;
+}
+
+.gtx-filters__toggle {
+  flex-shrink: 0;
+}
+
+.gtx-filters__panel {
+  padding: var(--gf-space-4);
+  border-radius: var(--gf-radius-lg);
+  background: var(--gf-surface-sunken);
+}
+
+.gtx-filters__panel:not(.gtx-filters__panel--open) {
+  display: none;
 }
 
 .gtx-filters__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: var(--gf-space-3) var(--gf-space-4);
 }
 
 .gtx-filters__actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.5rem;
-}
-
-@media (max-width: 767px) {
-  .gtx-filters__panel:not(.gtx-filters__panel--open) {
-    display: none;
-  }
-}
-
-@media (min-width: 768px) {
-  .gtx-filters__toggle {
-    display: none;
-  }
+  margin-top: var(--gf-space-3);
 }
 </style>

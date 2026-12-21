@@ -28,7 +28,7 @@ const ariaLabel = computed(() =>
     <ChartPanel
       :option="option"
       v-bind="{ ariaLabel }"
-      height="240px"
+      height="200px"
       :empty="rows.length === 0"
       empty-message="Nenhuma conta paga no período."
     >

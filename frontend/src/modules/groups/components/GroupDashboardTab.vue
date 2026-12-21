@@ -5,6 +5,7 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import EmptyState from '@/components/EmptyState.vue'
 import FinancialCard from '@/components/FinancialCard.vue'
+import MetricStrip from '@/components/MetricStrip.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import MonthsSelect from '@/components/MonthsSelect.vue'
 import PeriodSelector from '@/modules/dashboard/components/PeriodSelector.vue'
@@ -124,11 +125,10 @@ const empty = computed(() => (data.value ? isGroupDashboardEmpty(data.value) : f
       />
 
       <template v-else>
-        <section class="gdash__grid gdash__block" aria-label="Resumo do período" :aria-busy="dashboard.loading.value">
+        <MetricStrip class="gdash__block" label="Resumo do período" :busy="dashboard.loading.value">
           <FinancialCard
             label="Total de despesas"
             icon="pi pi-arrow-down-right"
-            tone="negative"
             :value="data.totals.expenses"
             caption="Valor original das contas do período"
           />
@@ -150,9 +150,8 @@ const empty = computed(() => (data.value ? isGroupDashboardEmpty(data.value) : f
             :value="data.totals.interestPaid"
             caption="Pagos além do valor das contas"
           />
-        </section>
+        </MetricStrip>
 
-        <h2 class="gdash__heading">Pagamentos</h2>
         <div class="gdash__two gdash__block">
           <GroupPaidPendingCard :totals="data.totals" />
           <GroupPaidByCard :items="data.paidBy" />
@@ -182,28 +181,16 @@ const empty = computed(() => (data.value ? isGroupDashboardEmpty(data.value) : f
 }
 
 .gdash__block {
-  margin-bottom: 1.5rem;
-}
-
-.gdash__heading {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin-bottom: 0.75rem;
-}
-
-.gdash__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
+  margin-bottom: var(--gf-space-6);
 }
 
 .gdash__two {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: var(--gf-space-6);
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1100px) {
   .gdash__two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

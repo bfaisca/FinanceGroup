@@ -181,13 +181,15 @@ const notFound = computed(() => detail.errorStatus.value === 404)
       >
 
       <PageHeader :title="group.name" :description="group.description ?? undefined">
-        <template #actions>
+        <template #meta>
           <GroupRoleChip :role="group.myRole" />
           <ToneChip v-if="!group.isActive" label="Arquivado" icon="pi pi-inbox" tone="neutral" />
           <span class="group-page__count">
             <i class="pi pi-users" aria-hidden="true" />
             {{ group.memberCount }} {{ group.memberCount === 1 ? 'membro' : 'membros' }}
           </span>
+        </template>
+        <template #actions>
           <span class="group-page__refresh">
             <span class="group-page__updated" role="status" aria-live="polite" data-testid="last-updated">{{
               refreshing ? 'Atualizando…' : lastUpdatedLabel
@@ -268,8 +270,14 @@ const notFound = computed(() => detail.errorStatus.value === 404)
   display: inline-flex;
   gap: 0.375rem;
   align-items: center;
-  margin-bottom: 0.75rem;
-  font-size: 0.9375rem;
+  margin-bottom: var(--gf-space-3);
+  font-size: var(--gf-text-sm);
+  font-weight: var(--gf-weight-semibold);
+  text-decoration: none;
+}
+
+.group-page__back:hover {
+  text-decoration: underline;
 }
 
 .group-page__count {

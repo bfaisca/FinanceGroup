@@ -27,6 +27,7 @@ import type {
 } from 'echarts/components'
 import VChart from 'vue-echarts'
 import { useTheme } from '@/composables/useTheme'
+import { CHART_CHROME } from './palette'
 import LoadingState from '@/components/LoadingState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -71,11 +72,60 @@ const props = withDefaults(
 const { isDark } = useTheme()
 
 const theme = computed(() => (isDark.value ? 'dark' : undefined))
+
+type Axis = Record<string, unknown>
+
+/** Acabamento comum (design system): eixos discretos, grade leve, barras com topo arredondado. */
+function withChrome(option: ChartOption): ChartOption {
+  const chrome = CHART_CHROME[isDark.value ? 'dark' : 'light']
+  const axis = (value: unknown): unknown => {
+    if (!value || typeof value !== 'object') return value
+    const base = value as Axis
+    return {
+      axisLine: { lineStyle: { color: chrome.axis } },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: chrome.split } },
+      ...base,
+      axisLabel: { color: chrome.text, ...(base.axisLabel as Axis | undefined) },
+    }
+  }
+  const series = Array.isArray(option.series)
+    ? option.series.map((s) =>
+        s && s.type === 'bar'
+          ? { barMaxWidth: 22, ...s, itemStyle: { borderRadius: [3, 3, 0, 0], ...(s.itemStyle as Axis | undefined) } }
+          : s,
+      )
+    : option.series
+  return {
+    ...option,
+    xAxis: Array.isArray(option.xAxis) ? option.xAxis.map(axis) : axis(option.xAxis),
+    yAxis: Array.isArray(option.yAxis) ? option.yAxis.map(axis) : axis(option.yAxis),
+    legend: option.legend
+      ? {
+          icon: 'roundRect',
+          itemWidth: 10,
+          itemHeight: 10,
+          textStyle: { color: chrome.text },
+          ...(option.legend as Axis),
+        }
+      : option.legend,
+    tooltip: option.tooltip
+      ? {
+          backgroundColor: chrome.tooltipBg,
+          borderWidth: 0,
+          textStyle: { color: chrome.tooltipText, fontSize: 12 },
+          ...(option.tooltip as Axis),
+        }
+      : option.tooltip,
+    series,
+  } as ChartOption
+}
+
 const mergedOption = computed<ChartOption>(() => ({
   backgroundColor: 'transparent',
   aria: { enabled: true },
-  textStyle: { fontFamily: 'Inter, system-ui, sans-serif' },
-  ...props.option,
+  textStyle: { fontFamily: "'Manrope Variable', system-ui, sans-serif" },
+  ...withChrome(props.option),
 }))
 </script>
 

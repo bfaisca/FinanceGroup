@@ -1,26 +1,5 @@
-/* Estilos globais. Cores vêm dos design tokens do PrimeVue (variáveis --p-*), que mudam com o modo escuro. */
-
-:root {
-  --gf-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --gf-bg: var(--p-surface-50);
-  --gf-surface: var(--p-content-background);
-  --gf-border: var(--p-content-border-color);
-  --gf-text: var(--p-text-color);
-  --gf-text-muted: var(--p-text-muted-color);
-  --gf-radius: 12px;
-  --gf-sidebar-width: 248px;
-  --gf-sidebar-collapsed-width: 72px;
-  --gf-topbar-height: 60px;
-  --gf-focus-ring: 2px solid var(--p-primary-color);
-  --gf-success: var(--p-green-700);
-  --gf-danger: var(--p-red-700);
-}
-
-:root.app-dark {
-  --gf-bg: var(--p-surface-950);
-  --gf-success: var(--p-green-400);
-  --gf-danger: var(--p-red-400);
-}
+/* Estilos globais e padrões do design system (docs/DESIGN_SYSTEM.md). Tokens em tokens.css. */
+@import './tokens.css';
 
 *,
 *::before,
@@ -36,22 +15,42 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--gf-font);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--gf-text-base);
+  font-weight: var(--gf-weight-regular);
+  line-height: var(--gf-leading-body);
   color: var(--gf-text);
   background: var(--gf-bg);
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11' 1;
+}
+
+/* PrimeVue usa a fonte herdada em todos os componentes. */
+.p-component,
+.p-inputtext,
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 h1,
 h2,
 h3 {
-  line-height: 1.25;
+  line-height: var(--gf-leading-tight);
   margin: 0;
+  font-weight: var(--gf-weight-bold);
+  letter-spacing: -0.01em;
 }
 
 a {
   color: var(--p-primary-color);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* Foco sempre visível para navegação por teclado. */
@@ -78,10 +77,10 @@ a {
   left: 0.5rem;
   z-index: 2000;
   padding: 0.5rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--gf-radius-md);
   background: var(--p-primary-color);
   color: var(--p-primary-contrast-color);
-  font-weight: 600;
+  font-weight: var(--gf-weight-semibold);
   text-decoration: none;
   transform: translateY(-200%);
   transition: transform 0.15s ease;
@@ -89,27 +88,6 @@ a {
 
 .skip-link:focus {
   transform: translateY(0);
-}
-
-/* Formulários */
-.form-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.form-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: flex-end;
-}
-
-.surface-card {
-  background: var(--gf-surface);
-  border: 1px solid var(--gf-border);
-  border-radius: var(--gf-radius);
-  padding: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -121,46 +99,115 @@ a {
   }
 }
 
-/* Tokens semânticos adicionais (contraste AA sobre o fundo de cartões em claro e escuro). */
-:root {
-  --gf-warning: var(--p-amber-800);
-  --gf-info: var(--p-blue-700);
-  --gf-neutral: var(--p-surface-600);
-}
-
-:root.app-dark {
-  --gf-warning: var(--p-amber-300);
-  --gf-info: var(--p-blue-300);
-  --gf-neutral: var(--p-surface-300);
-}
-
-/* Utilitários de layout reutilizados pelos módulos. */
-.stack {
+/* ============ Formulários ============ */
+.form-stack {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--gf-space-4);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gf-space-3);
+  justify-content: flex-end;
+  padding-top: var(--gf-space-2);
 }
 
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1rem;
+  gap: var(--gf-space-4);
 }
 
-.money {
-  font-variant-numeric: tabular-nums;
+/* ============ Painéis ============
+ * Um painel agrupa conteúdo relacionado que precisa de limite visual (formulários, gráficos).
+ * Listas e indicadores do topo das telas não usam painel: ficam direto na página.
+ */
+.surface-card,
+.gf-panel {
+  background: var(--gf-surface);
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-lg);
+  padding: var(--gf-space-6);
+}
+
+@media (max-width: 639px) {
+  .surface-card,
+  .gf-panel {
+    padding: var(--gf-space-4);
+  }
+}
+
+/* Cabeçalho de seção: título + ação discreta à direita. */
+.gf-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gf-space-3);
+  margin-bottom: var(--gf-space-4);
+}
+
+.gf-section-title {
+  font-size: var(--gf-text-md);
+  font-weight: var(--gf-weight-bold);
+}
+
+.gf-section-link {
+  font-size: var(--gf-text-sm);
+  font-weight: var(--gf-weight-semibold);
+  text-decoration: none;
   white-space: nowrap;
 }
 
+.gf-section-link:hover {
+  text-decoration: underline;
+}
+
+/* Texto auxiliar abaixo de títulos e valores. */
+.gf-hint {
+  margin: 0;
+  font-size: var(--gf-text-sm);
+  color: var(--gf-text-muted);
+}
+
+/* ============ Layout utilitário ============ */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gf-space-4);
+}
+
+/* ============ Valores monetários ============ */
+.money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: var(--gf-weight-semibold);
+}
+
 .money--income {
-  color: var(--gf-success);
+  color: var(--gf-income);
 }
 
 .money--expense {
-  color: var(--gf-danger);
+  color: var(--gf-text);
 }
 
-/* Tabelas simples (alternativas acessíveis de gráficos, relatórios). */
+/* Marcador textual de valor estimado (CLAUDE.md §7): nunca só a cor. */
+.gf-projected-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--gf-radius-sm);
+  border: 1px dashed color-mix(in srgb, var(--gf-projected) 55%, transparent);
+  color: var(--gf-projected);
+  font-size: var(--gf-text-xs);
+  font-weight: var(--gf-weight-semibold);
+  white-space: nowrap;
+}
+
+/* ============ Tabelas simples (alternativas acessíveis de gráficos, relatórios) ============ */
 .table-scroll {
   overflow-x: auto;
 }
@@ -168,54 +215,231 @@ a {
 .simple-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--gf-text-base);
 }
 
 .simple-table th,
 .simple-table td {
-  padding: 0.375rem 0.5rem;
+  padding: 0.5rem 0.625rem;
   border-bottom: 1px solid var(--gf-border);
   text-align: left;
-  font-weight: 400;
+  font-weight: var(--gf-weight-regular);
   vertical-align: middle;
 }
 
 .simple-table thead th {
-  font-weight: 600;
-  font-size: 0.8125rem;
+  font-weight: var(--gf-weight-semibold);
+  font-size: var(--gf-text-sm);
   color: var(--gf-text-muted);
+  border-bottom-color: var(--gf-border-strong);
 }
 
 .simple-table tbody th {
-  font-weight: 500;
+  font-weight: var(--gf-weight-medium);
 }
 
 .simple-table .num {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .simple-table tfoot th,
 .simple-table tfoot td {
-  font-weight: 600;
+  font-weight: var(--gf-weight-bold);
+  border-bottom: 0;
 }
 
-/* Relatórios. */
+/* ============ Relatórios ============ */
 .report-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--gf-space-3);
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: var(--gf-space-4);
 }
 
 .report-title {
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: var(--gf-text-md);
+  font-weight: var(--gf-weight-bold);
 }
 
 .report-note {
-  margin: 0 0 1rem;
-  font-size: 0.8125rem;
+  margin: 0 0 var(--gf-space-4);
+  font-size: var(--gf-text-sm);
   color: var(--gf-text-muted);
+}
+
+/* ============ Ajustes globais de componentes PrimeVue ============ */
+
+/* Tabelas: cabeçalho discreto, linhas separadas por fio, sobre uma superfície com moldura única.
+ * Dentro de painéis, diálogos e drawers a moldura sai (o contêiner já delimita). */
+.p-datatable .p-datatable-table-container {
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-lg);
+  background: var(--gf-surface);
+}
+
+:is(.gf-panel, .surface-card, .p-dialog, .p-drawer, .gf-bare) .p-datatable .p-datatable-table-container {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.p-paginator {
+  background: transparent;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  font-size: var(--gf-text-sm);
+  color: var(--gf-text-muted);
+  border-bottom-color: var(--gf-border-strong);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  vertical-align: middle;
+}
+
+.p-datatable .p-datatable-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* Botões: ícone um pouco menor que o texto, para não competir com o rótulo. */
+.p-button .p-button-icon {
+  font-size: 0.875em;
+}
+
+.p-button-text.p-button-secondary {
+  color: var(--gf-text-muted);
+}
+
+.p-button-text.p-button-secondary:not(:disabled):hover {
+  color: var(--gf-text);
+}
+
+/* Mensagens: sem sombra decorativa. */
+.p-message {
+  box-shadow: none;
+}
+
+/* Diálogos e drawers: rodapé de ações separado por fio. */
+.p-dialog .p-dialog-header {
+  padding-bottom: var(--gf-space-4);
+}
+
+.p-drawer {
+  border: 0;
+}
+
+/* Toast: cantos e sombra do design system. */
+.p-toast .p-toast-message {
+  border-radius: var(--gf-radius-lg);
+  box-shadow: var(--gf-shadow-overlay);
+}
+
+/* Skeleton com o raio dos campos. */
+.p-skeleton {
+  border-radius: var(--gf-radius-sm);
+}
+
+/* ============ Chips de situação (ToneChip, TransactionStatusChip) ============
+ * Cor + ícone + texto: a cor nunca é o único indicador. Pílula sem borda, fundo tingido.
+ */
+.gf-chip {
+  --chip: var(--gf-neutral);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.0625rem 0.5rem 0.0625rem 0.4375rem;
+  border-radius: var(--gf-radius-pill);
+  background: color-mix(in srgb, var(--chip) 11%, transparent);
+  color: var(--chip);
+  font-size: var(--gf-text-xs);
+  font-weight: var(--gf-weight-bold);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.gf-chip i {
+  font-size: 0.6875rem;
+}
+
+.gf-chip--info {
+  --chip: var(--gf-info);
+}
+
+.gf-chip--warning {
+  --chip: var(--gf-warning);
+}
+
+.gf-chip--success {
+  --chip: var(--gf-success);
+}
+
+.gf-chip--danger {
+  --chip: var(--gf-danger);
+}
+
+/* ============ Listas de linhas (vencimentos, últimas movimentações, notificações) ============
+ * Itens separados por fios dentro de uma superfície; a linha inteira é clicável.
+ */
+.gf-rows {
+  list-style: none;
+  margin: calc(var(--gf-space-2) * -1) calc(var(--gf-space-3) * -1);
+  padding: 0;
+}
+
+.gf-rows > li + li {
+  border-top: 1px solid var(--gf-border);
+}
+
+.gf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gf-space-3);
+  width: 100%;
+  padding: var(--gf-space-3);
+  border: 0;
+  border-radius: var(--gf-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gf-row:hover {
+  background: var(--p-content-hover-background);
+}
+
+.gf-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.gf-row__title {
+  font-weight: var(--gf-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.gf-row__meta {
+  font-size: var(--gf-text-sm);
+  color: var(--gf-text-muted);
+}
+
+.gf-row__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+/* Coluna ordenada: indicada pelo ícone e pela cor do título, sem bloco de fundo. */
+.p-datatable .p-datatable-thead > tr > th.p-datatable-column-sorted {
+  background: transparent;
+  color: var(--p-primary-color);
 }

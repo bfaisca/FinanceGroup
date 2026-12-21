@@ -1,4 +1,5 @@
 import type { ChartOption } from '@/components/charts/BaseChart.vue'
+import { PENDING_COLOR } from '@/components/charts/palette'
 import { compactMoney, EXPENSE_COLOR, INCOME_COLOR } from '@/modules/reports/charts'
 import { formatCurrency, formatPercent } from '@/utils/format'
 import type { GroupDashboardDto, GroupPaidByItemDto } from './types'
@@ -8,7 +9,7 @@ export const PAID_BY_COPY = {
   title: 'Contas Pagas',
 }
 
-export const PENDING_COLOR = '#d97706'
+export { PENDING_COLOR } from '@/components/charts/palette'
 
 export interface PaidByRow {
   userId: string

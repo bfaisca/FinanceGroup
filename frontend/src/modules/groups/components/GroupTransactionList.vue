@@ -270,24 +270,32 @@ function summary(tx: GroupTransactionDto): string {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-lg);
+  background: var(--gf-surface);
+  overflow: hidden;
+}
+
+.gtx-cards > li + li {
+  border-top: 1px solid var(--gf-border);
 }
 
 .gtx-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--gf-space-1);
   width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--gf-border);
-  border-radius: var(--gf-radius);
-  background: var(--gf-surface);
+  padding: var(--gf-space-3) var(--gf-space-4);
+  border: 0;
+  background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.gtx-card:focus-visible {
+  outline-offset: -2px;
 }
 
 .gtx-card:hover {
@@ -303,7 +311,7 @@ function summary(tx: GroupTransactionDto): string {
 }
 
 .gtx-card__title {
-  font-weight: 600;
+  font-weight: var(--gf-weight-semibold);
   overflow-wrap: anywhere;
 }
 
@@ -316,7 +324,7 @@ function summary(tx: GroupTransactionDto): string {
 }
 
 .gtx-list__paginator {
-  margin-top: 0.75rem;
+  margin-top: var(--gf-space-3);
   flex-wrap: wrap;
 }
 </style>

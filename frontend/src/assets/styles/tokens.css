@@ -1,0 +1,99 @@
+/*
+ * Design tokens do GroupFinance (docs/DESIGN_SYSTEM.md).
+ * Cores de marca e neutros vêm do preset PrimeVue (variáveis --p-*); aqui ficam os tokens próprios:
+ * semântica financeira, tipografia, espaçamento, raios, elevação e a superfície da navegação.
+ * Componentes devem usar estes tokens, nunca valores soltos.
+ */
+
+:root {
+  /* ---------- Tipografia ---------- */
+  --gf-font: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --gf-text-xs: 0.75rem; /* 12 — rótulos de eixo, notas finas */
+  --gf-text-sm: 0.8125rem; /* 13 — metadados, legendas */
+  --gf-text-base: 0.9375rem; /* 15 — corpo da interface */
+  --gf-text-md: 1.0625rem; /* 17 — títulos de seção */
+  --gf-text-lg: 1.375rem; /* 22 — valores de destaque */
+  --gf-text-xl: 1.75rem; /* 28 — título de página */
+  --gf-text-display: 2.5rem; /* 40 — o número principal da tela */
+  --gf-weight-regular: 450;
+  --gf-weight-medium: 550;
+  --gf-weight-semibold: 650;
+  --gf-weight-bold: 750;
+  --gf-tracking-tight: -0.02em;
+  --gf-leading-tight: 1.2;
+  --gf-leading-body: 1.5;
+
+  /* ---------- Espaçamento (base 4 px) ---------- */
+  --gf-space-1: 0.25rem;
+  --gf-space-2: 0.5rem;
+  --gf-space-3: 0.75rem;
+  --gf-space-4: 1rem;
+  --gf-space-5: 1.25rem;
+  --gf-space-6: 1.5rem;
+  --gf-space-8: 2rem;
+  --gf-space-10: 2.5rem;
+  --gf-space-12: 3rem;
+
+  /* ---------- Raios: crescem com o tamanho do elemento ---------- */
+  --gf-radius-sm: 5px; /* chips quadrados, barras */
+  --gf-radius-md: 8px; /* botões, campos */
+  --gf-radius-lg: 12px; /* painéis */
+  --gf-radius-xl: 16px; /* diálogos, tela de login */
+  --gf-radius-pill: 999px; /* status */
+  --gf-radius: var(--gf-radius-lg);
+
+  /* ---------- Elevação: só o que flutua tem sombra ---------- */
+  --gf-shadow-overlay: 0 12px 32px -12px rgb(21 19 25 / 0.28);
+  --gf-shadow-modal: 0 24px 64px -24px rgb(21 19 25 / 0.45);
+
+  /* ---------- Superfícies ---------- */
+  --gf-bg: var(--p-surface-50);
+  --gf-surface: var(--p-content-background);
+  --gf-surface-sunken: var(--p-surface-100);
+  --gf-border: var(--p-content-border-color);
+  --gf-border-strong: var(--p-surface-300);
+  --gf-text: var(--p-text-color);
+  --gf-text-muted: var(--p-text-muted-color);
+  --gf-text-subtle: var(--p-surface-500);
+  --gf-focus-ring: 2px solid var(--p-primary-color);
+
+  /* ---------- Semântica financeira (AA sobre a superfície) ---------- */
+  --gf-success: #17703f; /* receita, pago, recebido */
+  --gf-danger: #ad2f26; /* despesa, atrasado, erro */
+  --gf-warning: #8a5300; /* pendente, alerta */
+  --gf-info: #275a99; /* previsto, informação */
+  --gf-neutral: var(--p-surface-600); /* cancelado, neutro */
+  --gf-income: var(--gf-success);
+  --gf-expense: var(--gf-danger);
+  --gf-projected: var(--p-primary-color); /* valores estimados */
+
+  /* ---------- Navegação (a assinatura visual: trilho jabuticaba) ---------- */
+  --gf-nav-bg: #22112c;
+  --gf-nav-border: rgb(255 255 255 / 0.08);
+  --gf-nav-text: #efe6f4;
+  --gf-nav-text-muted: #b7a5c3;
+  --gf-nav-hover: rgb(255 255 255 / 0.07);
+  --gf-nav-active: rgb(255 255 255 / 0.12);
+  --gf-nav-accent: #e3b552; /* ouro: marcador do item ativo e da marca */
+
+  /* ---------- Layout ---------- */
+  --gf-sidebar-width: 244px;
+  --gf-sidebar-collapsed-width: 72px;
+  --gf-topbar-height: 60px;
+  --gf-content-max: 1240px;
+}
+
+:root.app-dark {
+  --gf-bg: var(--p-surface-950);
+  --gf-surface-sunken: var(--p-surface-950);
+  --gf-border-strong: var(--p-surface-700);
+  --gf-text-subtle: var(--p-surface-400);
+  --gf-success: #63c98f;
+  --gf-danger: #f2877d;
+  --gf-warning: #f0b95a;
+  --gf-info: #8fb7ea;
+  --gf-neutral: var(--p-surface-300);
+  --gf-nav-bg: #17101c;
+  --gf-shadow-overlay: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --gf-shadow-modal: 0 24px 64px -24px rgb(0 0 0 / 0.7);
+}

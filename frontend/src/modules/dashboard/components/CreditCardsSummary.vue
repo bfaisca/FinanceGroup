@@ -31,7 +31,7 @@ const router = useRouter()
         />
         <p class="cards-summary__invoice">
           Fatura aberta: <strong class="money">{{ formatCurrency(card.openInvoice.amount) }}</strong>
-          <span class="cards-summary__muted"> · vence em {{ formatDate(card.openInvoice.dueDate) }}</span>
+          <span class="cards-summary__muted">, vence em {{ formatDate(card.openInvoice.dueDate) }}</span>
         </p>
       </li>
     </ul>
@@ -60,29 +60,34 @@ const router = useRouter()
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .cards-summary__item {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  padding: 1rem;
-  border: 1px solid var(--gf-border);
-  border-radius: 10px;
+  gap: var(--gf-space-2);
+  padding: var(--gf-space-4) 0;
+}
+
+.cards-summary__item:first-child {
+  padding-top: 0;
+}
+
+.cards-summary__item + .cards-summary__item {
+  border-top: 1px solid var(--gf-border);
 }
 
 .cards-summary__name {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--gf-text-base);
+  font-weight: var(--gf-weight-bold);
   overflow-wrap: anywhere;
 }
 
 .cards-summary__invoice {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--gf-text-sm);
 }
 
 .cards-summary__muted {
@@ -90,6 +95,6 @@ const router = useRouter()
 }
 
 .cards-summary__footer {
-  margin-top: 0.5rem;
+  margin: var(--gf-space-1) calc(var(--gf-space-3) * -1) calc(var(--gf-space-2) * -1);
 }
 </style>

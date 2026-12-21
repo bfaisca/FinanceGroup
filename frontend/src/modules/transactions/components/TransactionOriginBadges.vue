@@ -71,13 +71,12 @@ withDefaults(
   display: inline-flex;
   gap: 0.25rem;
   align-items: center;
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  border: 1px solid var(--gf-border);
-  background: var(--p-content-hover-background);
-  color: var(--gf-text);
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 0 0.375rem;
+  border-radius: var(--gf-radius-sm);
+  background: var(--gf-surface-sunken);
+  color: var(--gf-text-muted);
+  font-size: var(--gf-text-xs);
+  font-weight: var(--gf-weight-semibold);
   line-height: 1.6;
   white-space: nowrap;
 }

@@ -6,7 +6,7 @@ import Column from 'primevue/column'
 import DataTable, { type DataTableRowClickEvent, type DataTableSortEvent } from 'primevue/datatable'
 import Message from 'primevue/message'
 import Paginator, { type PageState } from 'primevue/paginator'
-import CategoryBadge from '@/components/CategoryBadge.vue'
+import CategoryDot from '@/components/CategoryDot.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import { BREAKPOINTS, useMediaQuery } from '@/composables/useMediaQuery'
@@ -83,6 +83,10 @@ function showRemaining(tx: TransactionDto): boolean {
   return tx.status !== 'Canceled' && tx.paidAmount > 0 && tx.remainingAmount > 0
 }
 
+function categoryLabel(tx: TransactionDto): string {
+  return tx.parentCategoryName ? `${tx.parentCategoryName} › ${tx.categoryName}` : tx.categoryName
+}
+
 function summary(tx: TransactionDto): string {
   return `${tx.description}, ${formatCurrency(tx.amount)}`
 }
@@ -97,7 +101,7 @@ function summary(tx: TransactionDto): string {
       </div>
     </Message>
 
-    <LoadingState v-if="showInitialLoading" label="Carregando movimentações…" />
+    <LoadingState v-if="showInitialLoading" label="Carregando movimentações…" :rows="6" />
 
     <EmptyState
       v-else-if="items.length === 0 && !error"
@@ -126,42 +130,38 @@ function summary(tx: TransactionDto): string {
         @sort="onSort"
         @row-click="onRowClick"
       >
-        <Column field="transactionDate" header="Data" sortable>
+        <Column field="transactionDate" header="Data" sortable body-class="tx-list__date">
           <template #body="{ data }: { data: TransactionDto }">{{ formatDate(data.transactionDate) }}</template>
         </Column>
         <Column field="description" header="Descrição" sortable>
           <template #body="{ data }: { data: TransactionDto }">
-            <button
-              type="button"
-              class="tx-list__link"
-              :aria-label="`Abrir detalhes: ${summary(data)}`"
-              @click="openRow(data)"
-            >
-              {{ data.description }}
-            </button>
-            <CategoryBadge
-              class="tx-list__category"
-              :name="data.categoryName"
-              :parent-name="data.parentCategoryName"
-              :color="data.categoryColor"
-              :icon="data.categoryIcon"
-            />
-            <TransactionOriginBadges class="tx-list__origin" :transaction="data" linked />
+            <div class="tx-list__desc">
+              <CategoryDot :color="data.categoryColor" :icon="data.categoryIcon" />
+              <div class="tx-list__desc-text">
+                <button
+                  type="button"
+                  class="tx-list__link"
+                  :aria-label="`Abrir detalhes: ${summary(data)}`"
+                  @click="openRow(data)"
+                >
+                  {{ data.description }}
+                </button>
+                <span class="tx-list__meta">
+                  <span>{{ categoryLabel(data) }}</span>
+                  <span v-if="data.groupPayment" class="tx-list__group" data-testid="origin-group">
+                    <i class="pi pi-users" aria-hidden="true" />
+                    <span class="sr-only">Grupo: </span>{{ data.groupPayment.groupName }}
+                  </span>
+                  <TransactionOriginBadges :transaction="data" linked />
+                </span>
+              </div>
+            </div>
           </template>
         </Column>
-        <Column header="Origem">
-          <template #body="{ data }: { data: TransactionDto }">
-            <span v-if="data.groupPayment" class="tx-list__group" data-testid="origin-group">
-              <i class="pi pi-users" aria-hidden="true" />
-              <span class="sr-only">Grupo: </span>{{ data.groupPayment.groupName }}
-            </span>
-            <span v-else class="tx-list__individual" data-testid="origin-individual">Individual</span>
-          </template>
-        </Column>
-        <Column v-if="!hideAccount" header="Conta">
+        <Column v-if="!hideAccount" header="Conta" body-class="tx-list__muted">
           <template #body="{ data }: { data: TransactionDto }">{{ data.accountName ?? '—' }}</template>
         </Column>
-        <Column field="dueDate" header="Vencimento" sortable>
+        <Column field="dueDate" header="Vencimento" sortable body-class="tx-list__date">
           <template #body="{ data }: { data: TransactionDto }">{{ formatDate(data.dueDate) }}</template>
         </Column>
         <Column header="Situação">
@@ -182,30 +182,27 @@ function summary(tx: TransactionDto): string {
       <ul v-else class="tx-cards" aria-label="Movimentações">
         <li v-for="tx in items" :key="tx.id">
           <button type="button" class="tx-card" :aria-label="`Abrir detalhes: ${summary(tx)}`" @click="openRow(tx)">
-            <span class="tx-card__row">
-              <span class="tx-card__title">{{ tx.description }}</span>
-              <TransactionAmount :amount="tx.amount" :type="tx.type" />
-            </span>
-            <span class="tx-card__row">
-              <CategoryBadge
-                :name="tx.categoryName"
-                :parent-name="tx.parentCategoryName"
-                :color="tx.categoryColor"
-                :icon="tx.categoryIcon"
+            <CategoryDot :color="tx.categoryColor" :icon="tx.categoryIcon" />
+            <span class="tx-card__body">
+              <span class="tx-card__row">
+                <span class="tx-card__title">{{ tx.description }}</span>
+                <TransactionAmount :amount="tx.amount" :type="tx.type" />
+              </span>
+              <span class="tx-card__row">
+                <span class="tx-card__category">{{ categoryLabel(tx) }}</span>
+                <TransactionStatusChip :status="tx.status" />
+              </span>
+              <TransactionOriginBadges
+                v-if="tx.creditCardName || tx.installment || tx.recurrenceRuleId"
+                :transaction="tx"
               />
-              <TransactionStatusChip :status="tx.status" />
-            </span>
-            <TransactionOriginBadges
-              v-if="tx.creditCardName || tx.installment || tx.recurrenceRuleId"
-              :transaction="tx"
-            />
-            <span class="tx-card__meta">
-              <span v-if="tx.groupPayment" data-testid="origin-group">Grupo: {{ tx.groupPayment.groupName }}</span>
-              <span v-else data-testid="origin-individual">Individual</span>
-              <span>Data: {{ formatDate(tx.transactionDate) }}</span>
-              <span v-if="tx.dueDate">Vencimento: {{ formatDate(tx.dueDate) }}</span>
-              <span v-if="!hideAccount && tx.accountName">Conta: {{ tx.accountName }}</span>
-              <span v-if="showRemaining(tx)">Restante: {{ formatCurrency(tx.remainingAmount) }}</span>
+              <span class="tx-card__meta">
+                <span v-if="tx.groupPayment" data-testid="origin-group">Grupo: {{ tx.groupPayment.groupName }}</span>
+                <span>Data: {{ formatDate(tx.transactionDate) }}</span>
+                <span v-if="tx.dueDate">Vencimento: {{ formatDate(tx.dueDate) }}</span>
+                <span v-if="!hideAccount && tx.accountName">Conta: {{ tx.accountName }}</span>
+                <span v-if="showRemaining(tx)">Restante: {{ formatCurrency(tx.remainingAmount) }}</span>
+              </span>
             </span>
           </button>
         </li>
@@ -227,16 +224,30 @@ function summary(tx: TransactionDto): string {
 
 <style scoped>
 .tx-list__error {
-  margin-bottom: 1rem;
+  margin-bottom: var(--gf-space-4);
 }
 
 .tx-list__error-content {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--gf-space-3);
   align-items: center;
   justify-content: space-between;
   width: 100%;
+}
+
+.tx-list__desc {
+  display: flex;
+  align-items: center;
+  gap: var(--gf-space-3);
+  min-width: 0;
+}
+
+.tx-list__desc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
 }
 
 .tx-list__link {
@@ -246,7 +257,7 @@ function summary(tx: TransactionDto): string {
   background: none;
   color: inherit;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--gf-weight-semibold);
   text-align: left;
   cursor: pointer;
 }
@@ -255,30 +266,35 @@ function summary(tx: TransactionDto): string {
   text-decoration: underline;
 }
 
-.tx-list__category {
-  margin-top: 0.25rem;
-  font-size: 0.8125rem;
+.tx-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gf-space-1) var(--gf-space-3);
+  font-size: var(--gf-text-sm);
   color: var(--gf-text-muted);
 }
 
 .tx-list__group {
   display: inline-flex;
-  gap: 0.375rem;
+  gap: 0.3rem;
   align-items: center;
-  font-weight: 600;
-}
-
-.tx-list__individual {
-  color: var(--gf-text-muted);
-}
-
-.tx-list__origin {
-  display: flex;
-  margin-top: 0.375rem;
+  font-weight: var(--gf-weight-semibold);
+  color: var(--p-highlight-color);
 }
 
 .tx-list__remaining {
   display: block;
+  color: var(--gf-text-muted);
+}
+
+:deep(.tx-list__date) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--gf-text-muted);
+}
+
+:deep(.tx-list__muted) {
   color: var(--gf-text-muted);
 }
 
@@ -294,24 +310,29 @@ function summary(tx: TransactionDto): string {
   cursor: pointer;
 }
 
+/* Mobile: lista corrida sobre uma superfície, um item por linha. */
 .tx-cards {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-lg);
+  background: var(--gf-surface);
+  overflow: hidden;
+}
+
+.tx-cards > li + li {
+  border-top: 1px solid var(--gf-border);
 }
 
 .tx-card {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--gf-space-3);
+  align-items: flex-start;
   width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--gf-border);
-  border-radius: var(--gf-radius);
-  background: var(--gf-surface);
+  padding: var(--gf-space-3) var(--gf-space-4);
+  border: 0;
+  background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -322,29 +343,47 @@ function summary(tx: TransactionDto): string {
   background: var(--p-content-hover-background);
 }
 
+.tx-card:focus-visible {
+  outline-offset: -2px;
+}
+
+.tx-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gf-space-1);
+  flex: 1;
+  min-width: 0;
+}
+
 .tx-card__row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--gf-space-2);
   align-items: center;
   justify-content: space-between;
 }
 
 .tx-card__title {
-  font-weight: 600;
+  font-weight: var(--gf-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.tx-card__category {
+  font-size: var(--gf-text-sm);
+  color: var(--gf-text-muted);
   overflow-wrap: anywhere;
 }
 
 .tx-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  font-size: 0.8125rem;
+  gap: 0 var(--gf-space-3);
+  font-size: var(--gf-text-xs);
   color: var(--gf-text-muted);
 }
 
 .tx-list__paginator {
-  margin-top: 0.75rem;
+  margin-top: var(--gf-space-3);
   flex-wrap: wrap;
+  background: transparent;
 }
 </style>

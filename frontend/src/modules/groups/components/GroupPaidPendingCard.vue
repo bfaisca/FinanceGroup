@@ -27,7 +27,7 @@ const ariaLabel = computed(
     <ChartPanel
       :option="option"
       v-bind="{ ariaLabel }"
-      height="240px"
+      height="200px"
       :empty="!hasData"
       empty-message="Nenhuma despesa no período."
     >

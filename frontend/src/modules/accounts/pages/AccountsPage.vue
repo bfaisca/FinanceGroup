@@ -89,7 +89,7 @@ async function runToggle(account: AccountDto): Promise<void> {
       <label for="show-inactive">Mostrar contas inativas</label>
     </div>
 
-    <LoadingState v-if="accounts.loading && !accounts.loaded" label="Carregando contas…" />
+    <LoadingState v-if="accounts.loading && !accounts.loaded" label="Carregando contas…" :rows="3" />
 
     <Message v-else-if="accounts.error && !accounts.loaded" severity="error" role="alert">
       <div class="accounts-page__error">
@@ -143,9 +143,13 @@ async function runToggle(account: AccountDto): Promise<void> {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: 1rem;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-lg);
+  background: var(--gf-surface);
+}
+
+.accounts-page__grid > li + li {
+  border-top: 1px solid var(--gf-border);
 }
 
 .accounts-page__error {

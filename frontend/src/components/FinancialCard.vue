@@ -35,13 +35,13 @@ const formatted = computed(() => formatCurrency(props.value, props.currency))
 <template>
   <article class="financial-card" :class="`financial-card--${tone}`" :aria-busy="loading">
     <header class="financial-card__header">
-      <span class="financial-card__label">{{ label }}</span>
       <i v-if="icon" :class="icon" class="financial-card__icon" aria-hidden="true" />
+      <span class="financial-card__label">{{ label }}</span>
+      <span v-if="projected" class="gf-projected-tag financial-card__badge">Projetado</span>
     </header>
-    <Skeleton v-if="loading" height="2rem" width="60%" />
+    <Skeleton v-if="loading" height="1.75rem" width="60%" />
     <p v-else class="financial-card__value">{{ formatted }}</p>
-    <footer v-if="projected || caption || $slots.default" class="financial-card__footer">
-      <span v-if="projected" class="financial-card__badge">Projetado</span>
+    <footer v-if="caption || $slots.default" class="financial-card__footer">
       <span v-if="caption">{{ caption }}</span>
       <slot />
     </footer>
@@ -49,38 +49,46 @@ const formatted = computed(() => formatCurrency(props.value, props.currency))
 </template>
 
 <style scoped>
+/*
+ * Indicador financeiro. Sozinho, é um painel; dentro de `.gf-metric-strip` (MetricStrip) perde a
+ * moldura e vira uma célula de uma faixa única — vários números lado a lado sem uma pilha de cards.
+ */
 .financial-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.25rem;
-  border-radius: var(--gf-radius);
+  gap: var(--gf-space-1);
+  min-width: 0;
+  padding: var(--gf-space-5);
+  border-radius: var(--gf-radius-lg);
   border: 1px solid var(--gf-border);
   background: var(--gf-surface);
 }
 
 .financial-card__header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--gf-space-2);
   color: var(--gf-text-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--gf-text-sm);
+  font-weight: var(--gf-weight-semibold);
 }
 
 .financial-card__icon {
-  font-size: 1.125rem;
+  font-size: 0.8125rem;
 }
 
 .financial-card__value {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: var(--gf-text-lg);
+  font-weight: var(--gf-weight-bold);
+  letter-spacing: var(--gf-tracking-tight);
   font-variant-numeric: tabular-nums;
+  line-height: 1.25;
 }
 
 .financial-card--positive .financial-card__value {
-  color: var(--gf-success);
+  color: var(--gf-income);
 }
 
 .financial-card--negative .financial-card__value {
@@ -89,17 +97,10 @@ const formatted = computed(() => formatCurrency(props.value, props.currency))
 
 .financial-card__footer {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: var(--gf-space-2);
   align-items: center;
-  font-size: 0.8125rem;
+  font-size: var(--gf-text-sm);
   color: var(--gf-text-muted);
-}
-
-.financial-card__badge {
-  padding: 0.125rem 0.5rem;
-  border-radius: 999px;
-  background: var(--p-highlight-background);
-  color: var(--p-highlight-color);
-  font-weight: 600;
 }
 </style>

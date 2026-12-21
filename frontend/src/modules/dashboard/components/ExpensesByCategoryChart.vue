@@ -1,150 +1,107 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
-import type { ChartOption } from '@/components/charts/BaseChart.vue'
+import { computed } from 'vue'
+import { colorFor } from '@/components/charts/palette'
+import EmptyState from '@/components/EmptyState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import type { DashboardDto } from '@/types/api'
 import { formatCurrency } from '@/utils/format'
 
 type Item = DashboardDto['expensesByCategory'][number]
 
-// ECharts só é baixado quando um gráfico é realmente exibido (mantém o bundle inicial enxuto).
-const BaseChart = defineAsyncComponent({
-  loader: () => import('@/components/charts/BaseChart.vue'),
-  loadingComponent: LoadingState,
-  delay: 0,
-})
-
+/**
+ * Despesas por categoria como ranking de barras horizontais: comparar comprimentos é mais preciso
+ * que comparar fatias de rosca, e a própria tabela é o gráfico (acessível sem alternativa separada).
+ */
 const props = defineProps<{ items: Item[]; loading?: boolean }>()
-
-/** Cores de reserva (categorias sem cor definida). */
-const FALLBACK_COLORS = [
-  '#0f766e',
-  '#2563eb',
-  '#9333ea',
-  '#d97706',
-  '#db2777',
-  '#16a34a',
-  '#ea580c',
-  '#4f46e5',
-  '#64748b',
-]
-
-const rows = computed(() =>
-  props.items.map((item, index) => ({
-    ...item,
-    displayColor: item.color ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length] ?? '#64748b',
-  })),
-)
 
 const percentFormat = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-const option = computed<ChartOption>(() => ({
-  tooltip: {
-    trigger: 'item',
-    formatter: (params: unknown) => {
-      const p = params as { name: string; value: number; percent: number }
-      return `${p.name}<br/><strong>${formatCurrency(p.value)}</strong> (${percentFormat.format(p.percent)}%)`
-    },
-  },
-  series: [
-    {
-      type: 'pie',
-      radius: ['48%', '74%'],
-      avoidLabelOverlap: true,
-      label: { show: false },
-      itemStyle: { borderWidth: 2, borderColor: 'transparent' },
-      data: rows.value.map((r) => ({ name: r.categoryName, value: r.total, itemStyle: { color: r.displayColor } })),
-    },
-  ],
-}))
-
-const ariaLabel = computed(
-  () =>
-    `Gráfico de rosca das despesas por categoria. ${rows.value
-      .map((r) => `${r.categoryName}: ${formatCurrency(r.total)}, ${percentFormat.format(r.percentage)}%`)
-      .join('; ')}.`,
-)
+const rows = computed(() => {
+  const max = Math.max(...props.items.map((i) => i.total), 0)
+  return props.items.map((item, index) => ({
+    ...item,
+    displayColor: colorFor(index, item.color),
+    barWidth: max > 0 ? `${Math.max((item.total / max) * 100, 1.5)}%` : '0%',
+  }))
+})
 </script>
 
 <template>
-  <div class="expenses-chart">
-    <BaseChart
-      class="expenses-chart__chart"
-      :option="option"
-      v-bind="{ ariaLabel }"
-      height="260px"
-      :loading="loading"
-      :empty="rows.length === 0"
-      empty-message="Nenhuma despesa no período."
-    />
-    <table v-if="rows.length > 0" class="expenses-chart__table">
-      <caption class="sr-only">
-        Despesas por categoria no período
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Categoria</th>
-          <th scope="col" class="num">Total</th>
-          <th scope="col" class="num">%</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="row in rows" :key="row.categoryId">
-          <th scope="row">
-            <span class="expenses-chart__dot" :style="{ background: row.displayColor }" aria-hidden="true" />
-            {{ row.categoryName }}
-          </th>
-          <td class="num money">{{ formatCurrency(row.total) }}</td>
-          <td class="num">{{ percentFormat.format(row.percentage) }}%</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <LoadingState v-if="loading && rows.length === 0" label="Carregando categorias…" :rows="4" />
+  <EmptyState v-else-if="rows.length === 0" icon="pi pi-chart-bar" title="Nenhuma despesa no período." />
+  <table v-else class="category-rank" :aria-busy="loading || undefined">
+    <caption class="sr-only">
+      Despesas por categoria no período
+    </caption>
+    <thead class="sr-only">
+      <tr>
+        <th scope="col">Categoria</th>
+        <th scope="col">Total</th>
+        <th scope="col">%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="row in rows" :key="row.categoryId" class="category-rank__row">
+        <th scope="row" class="category-rank__name">
+          <span class="category-rank__label">{{ row.categoryName }}</span>
+          <span class="category-rank__track" aria-hidden="true">
+            <span class="category-rank__bar" :style="{ width: row.barWidth, background: row.displayColor }" />
+          </span>
+        </th>
+        <td class="category-rank__value money">{{ formatCurrency(row.total) }}</td>
+        <td class="category-rank__pct">{{ percentFormat.format(row.percentage) }}%</td>
+      </tr>
+    </tbody>
+  </table>
 </template>
 
 <style scoped>
-.expenses-chart {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  align-items: center;
-}
-
-@media (min-width: 1100px) {
-  .expenses-chart {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.expenses-chart__table {
+.category-rank {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
 }
 
-.expenses-chart__table th,
-.expenses-chart__table td {
-  padding: 0.375rem 0.5rem;
-  border-bottom: 1px solid var(--gf-border);
+.category-rank__row > * {
+  padding: var(--gf-space-2) 0;
+  vertical-align: top;
+}
+
+.category-rank__name {
+  width: 100%;
   text-align: left;
-  font-weight: 400;
+  font-weight: var(--gf-weight-medium);
 }
 
-.expenses-chart__table thead th {
-  font-weight: 600;
-  font-size: 0.8125rem;
-  color: var(--gf-text-muted);
+.category-rank__label {
+  display: block;
+  margin-bottom: 0.3rem;
 }
 
-.expenses-chart__table .num {
+.category-rank__track {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--gf-surface-sunken);
+}
+
+.category-rank__bar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.category-rank__value {
+  padding-left: var(--gf-space-4);
   text-align: right;
 }
 
-.expenses-chart__dot {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: 0.5rem;
-  border-radius: 50%;
+.category-rank__pct {
+  padding-top: calc(var(--gf-space-2) + 0.1rem) !important;
+  min-width: 3.75rem;
+  padding-left: var(--gf-space-3);
+  text-align: right;
+  font-size: var(--gf-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--gf-text-muted);
 }
 </style>

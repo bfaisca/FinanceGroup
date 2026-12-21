@@ -160,7 +160,7 @@ async function confirm(): Promise<void> {
 }
 
 .pay-invoice__overdue {
-  color: var(--p-red-600, #b91c1c);
+  color: var(--gf-danger);
   font-weight: 600;
 }
 </style>
