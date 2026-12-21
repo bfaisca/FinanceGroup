@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import Button from 'primevue/button'
+import CategoryDot from '@/components/CategoryDot.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import TransactionAmount from '@/modules/transactions/components/TransactionAmount.vue'
@@ -37,7 +38,7 @@ watch(() => props.refreshKey, load, { immediate: true })
 </script>
 
 <template>
-  <LoadingState v-if="loading && items.length === 0" label="Carregando movimentações…" />
+  <LoadingState v-if="loading && items.length === 0" label="Carregando movimentações…" :rows="3" />
   <p v-else-if="error" class="recent__error" role="alert">
     {{ error }}
     <Button type="button" label="Tentar novamente" icon="pi pi-refresh" size="small" text @click="load" />
@@ -48,17 +49,20 @@ watch(() => props.refreshKey, load, { immediate: true })
     title="Nenhuma movimentação ainda"
     description="Os últimos registros lançados aparecem aqui."
   />
-  <ul v-else class="recent" aria-label="Últimas movimentações">
+  <ul v-else class="gf-rows" aria-label="Últimas movimentações">
     <li v-for="tx in items" :key="tx.id">
-      <button type="button" class="recent__item" @click="emit('open', tx)">
-        <span class="recent__main">
-          <span class="recent__title">{{ tx.description }}</span>
-          <span class="recent__meta">
-            {{ formatDate(tx.transactionDate) }} ·
-            {{ tx.groupPayment ? `Grupo: ${tx.groupPayment.groupName}` : tx.categoryName }}
+      <button type="button" class="gf-row" @click="emit('open', tx)">
+        <CategoryDot :color="tx.categoryColor" :icon="tx.groupPayment ? 'pi-users' : tx.categoryIcon" size="sm" />
+        <span class="gf-row__main">
+          <span class="gf-row__title">{{ tx.description }}</span>
+          <span class="gf-row__meta">
+            {{ formatDate(tx.transactionDate) }}
+            <span class="recent__context">{{
+              tx.groupPayment ? `Grupo: ${tx.groupPayment.groupName}` : tx.categoryName
+            }}</span>
           </span>
         </span>
-        <span class="recent__side">
+        <span class="gf-row__side">
           <TransactionAmount :amount="tx.amount" :type="tx.type" />
           <TransactionStatusChip :status="tx.status" />
         </span>
@@ -68,61 +72,14 @@ watch(() => props.refreshKey, load, { immediate: true })
 </template>
 
 <style scoped>
-.recent {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.recent__item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  width: 100%;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--gf-border);
-  border-radius: 10px;
-  background: var(--gf-surface);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.recent__item:hover {
-  background: var(--p-content-hover-background);
-}
-
-.recent__main,
-.recent__side {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.recent__side {
-  align-items: flex-end;
-}
-
-.recent__title {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.recent__meta {
-  font-size: 0.8125rem;
-  color: var(--gf-text-muted);
+.recent__context {
+  margin-left: var(--gf-space-2);
 }
 
 .recent__error {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--gf-space-2);
   align-items: center;
   margin: 0;
 }

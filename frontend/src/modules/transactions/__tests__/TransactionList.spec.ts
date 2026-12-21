@@ -166,14 +166,15 @@ describe('TransactionList — origem (D-060)', () => {
     groupPayment: { groupId: 'g1', groupName: 'Casa da praia', groupTransactionId: 'gt1' },
   })
 
-  it('mostra "Individual" por padrão e o nome do grupo nos pagamentos de grupo (desktop)', async () => {
+  it('marca o grupo nos pagamentos de grupo e não rotula as individuais (desktop)', async () => {
     desktop()
     const wrapper = mountList({ items: [makeTransaction({ id: 'a' }), groupRow] })
     await flushPromises()
 
-    expect(wrapper.findAll('th').map((h) => h.text())).toContain('Origem')
-    expect(wrapper.find('[data-testid="origin-individual"]').text()).toBe('Individual')
+    // Individual é o caso padrão: só o pagamento de grupo recebe marca (menos ruído na tabela).
+    expect(wrapper.findAll('[data-testid="origin-group"]')).toHaveLength(1)
     expect(wrapper.find('[data-testid="origin-group"]').text()).toContain('Casa da praia')
+    expect(wrapper.find('[data-testid="origin-individual"]').exists()).toBe(false)
     wrapper.unmount()
   })
 

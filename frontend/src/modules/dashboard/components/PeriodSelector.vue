@@ -51,32 +51,33 @@ function applyCustom(): void {
 <template>
   <section class="period" aria-label="Período">
     <div class="period__nav">
-      <Button
-        type="button"
-        icon="pi pi-chevron-left"
-        severity="secondary"
-        outlined
-        rounded
-        aria-label="Mês anterior"
-        :disabled="!fullMonth"
-        @click="step(-1)"
-      />
-      <p class="period__label" aria-live="polite" data-testid="period-label">{{ label }}</p>
-      <Button
-        type="button"
-        icon="pi pi-chevron-right"
-        severity="secondary"
-        outlined
-        rounded
-        aria-label="Próximo mês"
-        :disabled="!fullMonth"
-        @click="step(1)"
-      />
+      <div class="period__stepper">
+        <Button
+          type="button"
+          icon="pi pi-chevron-left"
+          severity="secondary"
+          text
+          aria-label="Mês anterior"
+          :disabled="!fullMonth"
+          @click="step(-1)"
+        />
+        <p class="period__label" aria-live="polite" data-testid="period-label">{{ label }}</p>
+        <Button
+          type="button"
+          icon="pi pi-chevron-right"
+          severity="secondary"
+          text
+          aria-label="Próximo mês"
+          :disabled="!fullMonth"
+          @click="step(1)"
+        />
+      </div>
       <Button
         type="button"
         label="Mês atual"
         severity="secondary"
         text
+        size="small"
         :disabled="isCurrentMonth"
         @click="goToCurrent"
       />
@@ -86,6 +87,7 @@ function applyCustom(): void {
         icon="pi pi-calendar"
         severity="secondary"
         text
+        size="small"
         aria-controls="period-custom"
         :aria-expanded="customOpen"
         @click="customOpen = !customOpen"
@@ -105,18 +107,37 @@ function applyCustom(): void {
 </template>
 
 <style scoped>
+.period {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
 .period__nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--gf-space-1);
+}
+
+/* Navegação de mês como um único controle: setas e rótulo dentro da mesma moldura. */
+.period__stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--gf-border-strong);
+  border-radius: var(--gf-radius-md);
+  background: var(--gf-surface);
+}
+
+.period__stepper :deep(.p-button) {
+  border-radius: calc(var(--gf-radius-md) - 1px);
 }
 
 .period__label {
   margin: 0;
-  min-width: 10rem;
+  min-width: 9.5rem;
   text-align: center;
-  font-weight: 600;
+  font-weight: var(--gf-weight-bold);
   text-transform: lowercase;
 }
 
@@ -128,11 +149,25 @@ function applyCustom(): void {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  gap: var(--gf-space-3);
+  margin-top: var(--gf-space-3);
+  padding: var(--gf-space-4);
+  border-radius: var(--gf-radius-lg);
+  background: var(--gf-surface-sunken);
 }
 
 .period__custom > :last-child {
   align-self: flex-end;
+}
+
+@media (max-width: 639px) {
+  .period {
+    align-items: stretch;
+  }
+
+  .period__stepper {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
 }
 </style>

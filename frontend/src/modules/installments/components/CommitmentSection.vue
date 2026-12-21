@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { EXPENSE_COLOR } from '@/components/charts/palette'
 import { computed } from 'vue'
 import ChartPanel from '@/components/charts/ChartPanel.vue'
 import type { ChartOption } from '@/components/charts/BaseChart.vue'
 import FinancialCard from '@/components/FinancialCard.vue'
+import MetricStrip from '@/components/MetricStrip.vue'
 import type { ReportInstallmentsDto } from '@/types/api'
 import { formatCurrency } from '@/utils/format'
 import { formatMonthLong, formatMonthShort } from '@/utils/period'
@@ -10,7 +12,7 @@ import { formatMonthLong, formatMonthShort } from '@/utils/period'
 /** Comprometimento futuro de parcelamentos (`/reports/installments`): total restante + barras por mês. */
 const props = defineProps<{ report: ReportInstallmentsDto }>()
 
-const COMMITMENT_COLOR = '#d97706'
+const COMMITMENT_COLOR = EXPENSE_COLOR
 const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 
 const months = computed(() => props.report.commitmentByMonth)
@@ -41,11 +43,10 @@ const ariaLabel = computed(
 
 <template>
   <div class="commitment">
-    <div class="commitment__cards">
+    <MetricStrip label="Resumo do comprometimento">
       <FinancialCard
         label="Total restante"
         icon="pi pi-list-check"
-        tone="negative"
         :value="report.totalRemaining"
         caption="Soma do restante das parcelas em aberto"
       />
@@ -53,7 +54,7 @@ const ariaLabel = computed(
         <p class="commitment__count-label">Planos em aberto</p>
         <p class="commitment__count-value" data-testid="open-plans">{{ report.openPlans }}</p>
       </article>
-    </div>
+    </MetricStrip>
 
     <ChartPanel
       :option="option"
@@ -96,16 +97,8 @@ const ariaLabel = computed(
   gap: 1rem;
 }
 
-.commitment__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 1rem;
-}
-
 .commitment__count {
-  padding: 1.25rem;
-  border: 1px solid var(--gf-border);
-  border-radius: var(--gf-radius);
+  padding: var(--gf-space-5);
   background: var(--gf-surface);
 }
 
@@ -117,9 +110,9 @@ const ariaLabel = computed(
 }
 
 .commitment__count-value {
-  margin: 0.5rem 0 0;
-  font-size: 1.5rem;
-  font-weight: 700;
+  margin: var(--gf-space-1) 0 0;
+  font-size: var(--gf-text-lg);
+  font-weight: var(--gf-weight-bold);
 }
 
 .commitment__note {

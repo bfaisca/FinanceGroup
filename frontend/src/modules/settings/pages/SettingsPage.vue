@@ -21,7 +21,7 @@ import DeleteAccountSection from '../components/DeleteAccountSection.vue'
 <style scoped>
 .settings-grid {
   display: grid;
-  gap: 1.5rem;
-  max-width: 48rem;
+  gap: var(--gf-space-6);
+  max-width: 46rem;
 }
 </style>

@@ -60,7 +60,7 @@ const summary = computed(
 
 <style scoped>
 .limit-bar {
-  --fill: var(--gf-info);
+  --fill: var(--p-primary-color);
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
@@ -75,15 +75,15 @@ const summary = computed(
 }
 
 .limit-bar__track {
-  height: 0.625rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--gf-neutral) 20%, transparent);
+  height: 0.5rem;
+  border-radius: 4px;
+  background: var(--gf-surface-sunken);
   overflow: hidden;
 }
 
 .limit-bar__fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--fill);
 }
 
@@ -102,7 +102,7 @@ const summary = computed(
 .limit-bar__available,
 .limit-bar__alert {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--gf-text-sm);
 }
 
 .limit-bar__available {

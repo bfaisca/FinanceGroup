@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import SelectButton from 'primevue/selectbutton'
 import ChartPanel from '@/components/charts/ChartPanel.vue'
 import FinancialCard from '@/components/FinancialCard.vue'
+import MetricStrip from '@/components/MetricStrip.vue'
 import type { ReportGroupBy } from '@/types/api'
 import { formatCurrency } from '@/utils/format'
 import { daysBetween } from '@/utils/period'
@@ -71,9 +72,9 @@ const ariaLabel = computed(
     @retry="report.reload()"
   >
     <div v-if="data" class="stack" data-testid="summary-report">
-      <section class="summary-grid" aria-label="Totais do período">
+      <MetricStrip label="Totais do período">
         <FinancialCard label="Receitas" icon="pi pi-arrow-up-right" tone="positive" :value="data.totals.income" />
-        <FinancialCard label="Despesas" icon="pi pi-arrow-down-right" tone="negative" :value="data.totals.expense" />
+        <FinancialCard label="Despesas" icon="pi pi-arrow-down-right" :value="data.totals.expense" />
         <FinancialCard
           label="Resultado"
           icon="pi pi-equals"
@@ -85,7 +86,7 @@ const ariaLabel = computed(
         <FinancialCard label="A receber" icon="pi pi-clock" :value="data.totals.pendingIncome" />
         <FinancialCard label="Pago" icon="pi pi-check-circle" :value="data.totals.paidExpense" />
         <FinancialCard label="A pagar" icon="pi pi-clock" :value="data.totals.pendingExpense" />
-      </section>
+      </MetricStrip>
 
       <section class="surface-card" aria-labelledby="summary-series-title">
         <div class="summary-series__header">
@@ -134,12 +135,6 @@ const ariaLabel = computed(
 </template>
 
 <style scoped>
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 1rem;
-}
-
 .summary-series__header {
   display: flex;
   flex-wrap: wrap;

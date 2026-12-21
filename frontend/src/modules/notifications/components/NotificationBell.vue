@@ -186,8 +186,9 @@ watch(
   height: 1.125rem;
   padding: 0 0.25rem;
   border-radius: 999px;
-  background: var(--p-red-600, #dc2626);
-  color: #fff;
+  background: var(--gf-nav-accent);
+  color: #22112c;
+  box-shadow: 0 0 0 2px var(--gf-bg);
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.125rem;

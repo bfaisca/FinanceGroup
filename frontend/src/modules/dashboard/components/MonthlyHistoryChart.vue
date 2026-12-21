@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from 'vue'
 import type { ChartOption } from '@/components/charts/BaseChart.vue'
+import { EXPENSE_COLOR, INCOME_COLOR, RESULT_COLOR } from '@/components/charts/palette'
 import LoadingState from '@/components/LoadingState.vue'
 import type { DashboardDto } from '@/types/api'
 import { formatCurrency } from '@/utils/format'
@@ -16,10 +17,6 @@ const BaseChart = defineAsyncComponent({
 })
 
 const props = defineProps<{ months: Month[]; loading?: boolean }>()
-
-const INCOME_COLOR = '#2e9e5b'
-const EXPENSE_COLOR = '#d9534f'
-const RESULT_COLOR = '#3b82f6'
 
 const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 

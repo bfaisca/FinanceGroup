@@ -34,7 +34,8 @@ function toggle(id: string): void {
     <ChartPanel
       :option="option"
       v-bind="{ ariaLabel }"
-      height="260px"
+      height="220px"
+      table-open
       :empty="rows.length === 0"
       empty-message="Nenhuma despesa no período."
     >

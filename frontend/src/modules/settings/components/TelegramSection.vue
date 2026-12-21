@@ -202,3 +202,5 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 </style>
+
+<style src="../settings-section.css" scoped></style>

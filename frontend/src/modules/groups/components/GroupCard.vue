@@ -13,6 +13,7 @@ defineProps<{ group: GroupSummaryDto }>()
     :class="{ 'group-card--archived': !group.isActive }"
   >
     <span class="group-card__top">
+      <span class="group-card__mark" aria-hidden="true">{{ group.name.trim().slice(0, 1) }}</span>
       <span class="group-card__name">{{ group.name }}</span>
       <i class="pi pi-chevron-right group-card__arrow" aria-hidden="true" />
     </span>
@@ -32,10 +33,11 @@ defineProps<{ group: GroupSummaryDto }>()
 .group-card {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  padding: 1.125rem 1.25rem;
+  gap: var(--gf-space-3);
+  height: 100%;
+  padding: var(--gf-space-5);
   border: 1px solid var(--gf-border);
-  border-radius: var(--gf-radius);
+  border-radius: var(--gf-radius-lg);
   background: var(--gf-surface);
   color: inherit;
   text-decoration: none;
@@ -53,18 +55,36 @@ defineProps<{ group: GroupSummaryDto }>()
 .group-card__top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--gf-space-3);
+}
+
+.group-card__mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--gf-radius-md);
+  background: var(--gf-nav-bg);
+  color: var(--gf-nav-accent);
+  font-weight: var(--gf-weight-bold);
+  text-transform: uppercase;
 }
 
 .group-card__name {
-  font-size: 1.0625rem;
-  font-weight: 600;
+  flex: 1;
+  font-size: var(--gf-text-md);
+  font-weight: var(--gf-weight-bold);
   overflow-wrap: anywhere;
 }
 
 .group-card__arrow {
   color: var(--gf-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.group-card:hover .group-card__arrow {
+  transform: translateX(2px);
 }
 
 .group-card__description {

@@ -7,7 +7,8 @@ import { useAccountsStore } from '@/stores/accounts'
 import { useCategoriesStore } from '@/stores/categories'
 import { useClockStore } from '@/stores/clock'
 import { useCreditCardsStore } from '@/stores/creditCards'
-import { hasNoFilters, monthPeriod } from '@/utils/period'
+import { formatDate } from '@/utils/format'
+import { formatMonthLong, hasNoFilters, isFullMonth, monthPeriod } from '@/utils/period'
 import type { TransactionDetailDto, TransactionDto } from '@/types/api'
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer.vue'
 import TransactionFiltersBar from '../components/TransactionFiltersBar.vue'
@@ -86,7 +87,8 @@ function onSaved(): void {
 function consumeNewParam(): void {
   if (route.query.new === undefined) return
   const { new: _new, ...rest } = route.query
-  void router.replace({ query: rest })
+  // Ao chegar sem filtros, mantém o mês atual na URL: esta troca de query não pode apagar o período semeado.
+  void router.replace({ query: seedPeriod.value ? { ...rest, ...defaultPeriod.value } : rest })
   openCreate()
 }
 
@@ -115,6 +117,18 @@ watch(
   },
 )
 
+/** Período visível mesmo com os filtros recolhidos: "em dezembro de 2026", "de 01/12/2026 a 15/12/2026". */
+const periodLabel = computed(() => {
+  const { from, to } = filters.value
+  if (from && to) {
+    if (isFullMonth({ from, to })) return `em ${formatMonthLong(from.slice(0, 7)).toLowerCase()}`
+    return `de ${formatDate(from)} a ${formatDate(to)}`
+  }
+  if (from) return `a partir de ${formatDate(from)}`
+  if (to) return `até ${formatDate(to)}`
+  return ''
+})
+
 // O mês atual (período padrão) não conta como filtro: sem outros filtros, a lista vazia continua sendo "sem movimentações".
 const hasFilters = computed(() => {
   const isDefault = filters.value.from === defaultPeriod.value.from && filters.value.to === defaultPeriod.value.to
@@ -134,6 +148,7 @@ const hasFilters = computed(() => {
 
     <p v-if="list.loadedOnce.value && !list.error.value" class="tx-page__count" aria-live="polite">
       {{ list.totalCount.value }} {{ list.totalCount.value === 1 ? 'movimentação' : 'movimentações' }}
+      <span v-if="periodLabel">{{ periodLabel }}</span>
     </p>
 
     <TransactionList

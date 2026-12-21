@@ -123,4 +123,15 @@ describe('TransactionsPage', () => {
     expect(document.body.querySelector('form[aria-label="Nova movimentação"]')).not.toBeNull()
     wrapper.unmount()
   })
+
+  it('`?new=1` sem filtros mantém o mês atual na URL (atalho "Lançar" do cabeçalho)', async () => {
+    mock.onGet('/transactions').reply(200, pageOf())
+    const { wrapper, router } = await mountAt('/transactions?new=1')
+    await flushPromises()
+    const query = router.currentRoute.value.query
+    expect(query.new).toBeUndefined()
+    expect(query.from).toMatch(/^\d{4}-\d{2}-01$/)
+    expect(query.to).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    wrapper.unmount()
+  })
 })

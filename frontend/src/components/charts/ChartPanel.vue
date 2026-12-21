@@ -48,11 +48,39 @@ withDefaults(
 
 <style scoped>
 .chart-panel__details {
-  margin-top: 0.75rem;
+  margin-top: var(--gf-space-3);
 }
 
 .chart-panel__details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gf-space-2);
   cursor: pointer;
-  font-weight: 500;
+  font-size: var(--gf-text-sm);
+  font-weight: var(--gf-weight-semibold);
+  color: var(--p-primary-color);
+  list-style: none;
+}
+
+.chart-panel__details summary::-webkit-details-marker {
+  display: none;
+}
+
+.chart-panel__details summary::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.chart-panel__details[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.chart-panel__details[open] summary {
+  margin-bottom: var(--gf-space-2);
 }
 </style>

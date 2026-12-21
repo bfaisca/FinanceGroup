@@ -1,28 +1,16 @@
 import type { ChartOption } from '@/components/charts/BaseChart.vue'
+import { EXPENSE_COLOR, INCOME_COLOR, RESULT_COLOR } from '@/components/charts/palette'
 import { formatCurrency, formatPercent, parseDateOnly } from '@/utils/format'
 import { formatMonthLong, formatMonthShort } from '@/utils/period'
 
-export const INCOME_COLOR = '#2e9e5b'
-export const EXPENSE_COLOR = '#d9534f'
-export const RESULT_COLOR = '#3b82f6'
-
-/** Cores de reserva (itens sem cor definida). */
-export const FALLBACK_COLORS = [
-  '#0f766e',
-  '#2563eb',
-  '#9333ea',
-  '#d97706',
-  '#db2777',
-  '#16a34a',
-  '#ea580c',
-  '#4f46e5',
-  '#64748b',
-]
-
-export function colorFor(index: number, color?: string | null): string {
-  return color ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length] ?? '#64748b'
-}
-
+export {
+  colorFor,
+  EXPENSE_COLOR,
+  FALLBACK_COLORS,
+  INCOME_COLOR,
+  PENDING_COLOR,
+  RESULT_COLOR,
+} from '@/components/charts/palette'
 const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 
 export function compactMoney(value: number): string {
@@ -100,10 +88,11 @@ export function donutOption(data: ShareDatum[]): ChartOption {
     series: [
       {
         type: 'pie',
-        radius: ['48%', '74%'],
+        radius: ['56%', '78%'],
         avoidLabelOverlap: true,
         label: { show: false },
-        itemStyle: { borderWidth: 2, borderColor: 'transparent' },
+        padAngle: 1.5,
+        itemStyle: { borderRadius: 3 },
         data: data.map((d) => ({ name: d.name, value: d.value, itemStyle: { color: d.color } })),
       },
     ],

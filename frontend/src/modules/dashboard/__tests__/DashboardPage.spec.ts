@@ -64,8 +64,8 @@ describe('DashboardPage', () => {
     expect(text).toContain('A pagar')
     expect(text).toContain('novembro de 2026')
 
-    expect(wrapper.findAll('.chart-stub')).toHaveLength(2)
-    // Alternativa tabular acessível para a rosca.
+    // Evolução mensal no ECharts; categorias como ranking de barras em tabela (o próprio gráfico é acessível).
+    expect(wrapper.findAll('.chart-stub')).toHaveLength(1)
     expect(wrapper.find('table').text()).toContain('Moradia')
     expect(wrapper.text()).toContain('75,0%')
     wrapper.unmount()

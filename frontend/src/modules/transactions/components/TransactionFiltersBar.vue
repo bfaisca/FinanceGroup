@@ -34,7 +34,6 @@ const accounts = useAccountsStore()
 const cards = useCreditCardsStore()
 
 const searchText = ref(props.modelValue.search ?? '')
-const expanded = ref(false)
 
 const isDefaultPeriod = computed(
   () =>
@@ -47,6 +46,9 @@ const activeCount = computed(() =>
     isDefaultPeriod.value ? { ...props.modelValue, from: undefined, to: undefined } : props.modelValue,
   ),
 )
+
+/** Recolhido por padrão; abre sozinho quando a tela já chega filtrada (ex.: link de um plano). */
+const expanded = ref(activeCount.value > 0)
 
 /** Qualquer mudança de filtro volta para a primeira página. */
 function update(patch: Partial<TransactionFilters>): void {
@@ -154,6 +156,39 @@ function clearAll(): void {
         @click="expanded = !expanded"
       />
     </div>
+
+    <ul
+      v-if="modelValue.installmentPlanId || modelValue.recurrenceRuleId"
+      class="tx-filters__origin"
+      aria-label="Filtros de origem"
+    >
+      <li v-if="modelValue.installmentPlanId" data-testid="filter-plan">
+        <span><i class="pi pi-list-check" aria-hidden="true" /> Somente parcelas de um plano de parcelamento</span>
+        <Button
+          type="button"
+          label="Remover"
+          icon="pi pi-times"
+          size="small"
+          severity="secondary"
+          text
+          aria-label="Remover filtro de plano de parcelamento"
+          @click="update({ installmentPlanId: undefined })"
+        />
+      </li>
+      <li v-if="modelValue.recurrenceRuleId" data-testid="filter-rule">
+        <span><i class="pi pi-sync" aria-hidden="true" /> Somente ocorrências de uma regra de recorrência</span>
+        <Button
+          type="button"
+          label="Remover"
+          icon="pi pi-times"
+          size="small"
+          severity="secondary"
+          text
+          aria-label="Remover filtro de regra de recorrência"
+          @click="update({ recurrenceRuleId: undefined })"
+        />
+      </li>
+    </ul>
 
     <div id="tx-filters-panel" class="tx-filters__panel" :class="{ 'tx-filters__panel--open': expanded }">
       <div class="tx-filters__grid">
@@ -269,38 +304,6 @@ function clearAll(): void {
           />
         </FormField>
       </div>
-      <ul
-        v-if="modelValue.installmentPlanId || modelValue.recurrenceRuleId"
-        class="tx-filters__origin"
-        aria-label="Filtros de origem"
-      >
-        <li v-if="modelValue.installmentPlanId" data-testid="filter-plan">
-          <span><i class="pi pi-list-check" aria-hidden="true" /> Somente parcelas de um plano de parcelamento</span>
-          <Button
-            type="button"
-            label="Remover"
-            icon="pi pi-times"
-            size="small"
-            severity="secondary"
-            text
-            aria-label="Remover filtro de plano de parcelamento"
-            @click="update({ installmentPlanId: undefined })"
-          />
-        </li>
-        <li v-if="modelValue.recurrenceRuleId" data-testid="filter-rule">
-          <span><i class="pi pi-sync" aria-hidden="true" /> Somente ocorrências de uma regra de recorrência</span>
-          <Button
-            type="button"
-            label="Remover"
-            icon="pi pi-times"
-            size="small"
-            severity="secondary"
-            text
-            aria-label="Remover filtro de regra de recorrência"
-            @click="update({ recurrenceRuleId: undefined })"
-          />
-        </li>
-      </ul>
       <div class="tx-filters__actions">
         <Button
           type="button"
@@ -320,62 +323,66 @@ function clearAll(): void {
 .tx-filters {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--gf-border);
-  border-radius: var(--gf-radius);
-  background: var(--gf-surface);
+  gap: var(--gf-space-3);
+  margin-bottom: var(--gf-space-5);
 }
 
 .tx-filters__top {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--gf-space-2);
 }
 
 .tx-filters__search {
   flex: 1;
+  max-width: 32rem;
+}
+
+.tx-filters__toggle {
+  flex-shrink: 0;
+}
+
+/* Painel de filtros: área rebaixada, sem moldura de card, aberta sob demanda. */
+.tx-filters__panel {
+  padding: var(--gf-space-4);
+  border-radius: var(--gf-radius-lg);
+  background: var(--gf-surface-sunken);
+}
+
+.tx-filters__panel:not(.tx-filters__panel--open) {
+  display: none;
 }
 
 .tx-filters__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: var(--gf-space-3) var(--gf-space-4);
 }
 
 .tx-filters__origin {
   list-style: none;
-  margin: 0.75rem 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--gf-space-1);
 }
 
 .tx-filters__origin li {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--gf-space-2);
   align-items: center;
   justify-content: space-between;
+  padding: var(--gf-space-1) var(--gf-space-1) var(--gf-space-1) var(--gf-space-3);
+  border-radius: var(--gf-radius-md);
+  background: var(--p-highlight-background);
+  color: var(--p-highlight-color);
+  font-weight: var(--gf-weight-medium);
 }
 
 .tx-filters__actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.5rem;
-}
-
-/* Em telas pequenas os filtros ficam recolhidos atrás do botão (nenhum filtro é removido). */
-@media (max-width: 767px) {
-  .tx-filters__panel:not(.tx-filters__panel--open) {
-    display: none;
-  }
-}
-
-@media (min-width: 768px) {
-  .tx-filters__toggle {
-    display: none;
-  }
+  margin-top: var(--gf-space-3);
 }
 </style>
